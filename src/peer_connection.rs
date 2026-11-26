@@ -3697,7 +3697,11 @@ impl PeerConnection {
         }
 
         let inner_weak = Arc::downgrade(&self.inner);
+        // Only std's (tokio's) receivers need `mut`.
+        #[cfg_attr(not(feature = "std"), allow(unused_mut))]
         let mut role_rx = self.inner.dtls_role.subscribe();
+        // Only std's (tokio's) receivers need `mut`.
+        #[cfg_attr(not(feature = "std"), allow(unused_mut))]
         let mut state_rx = ice_transport.subscribe_state();
         let pair_rx = ice_transport.subscribe_selected_pair();
         async move {
