@@ -1231,7 +1231,10 @@ impl DtlsInner {
         let signing_key =
             crypto::crypto().signing_key_from_pkcs8_der(&certificate.private_key_pkcs8)?;
         let signature_bytes = signing_key.sign(&params)?;
-        // Self-verification (sign/verify round-trip through the backend)
+        // Self-verification (sign/verify round-trip through the backend).
+        // Debug builds only: a verify costs about as much as the signature
+        // itself, which matters on slow embedded CPUs.
+        #[cfg(debug_assertions)]
         if let Err(e) = signing_key
             .verifying_key()
             .and_then(|vk| vk.verify(&params, &signature_bytes))
